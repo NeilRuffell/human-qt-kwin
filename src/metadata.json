@@ -1,0 +1,15 @@
+{
+    "KPlugin": {
+        "Id": "org.humanqt.kwin",
+        "Name": "Human Qt",
+        "Description": "Classic Human window decoration",
+        "Version": "0.1.0",
+        "License": "GPL-3.0",
+        "ServiceTypes": [
+            "org.kde.kdecoration3"
+        ]
+    },
+    "org.kde.kdecoration3": {
+        "recommendedBorderSize": "Normal"
+    }
+}
