@@ -9,6 +9,10 @@ A lightweight, native Human-style window decoration for KDE Plasma 6.
 - Active and inactive window appearances
 - Native KDE colour scheme integration
 - Window shadows
+- Native configuration dialog
+- Adjustable button size and spacing
+- Adjustable titlebar height and border width
+- Restore default settings
 - Native KDecoration3 integration
 
 ## Dependencies
@@ -18,6 +22,8 @@ A lightweight, native Human-style window decoration for KDE Plasma 6.
 - Extra CMake Modules 6
 - Qt 6
 - KDE Frameworks 6 CoreAddons
+- KDE Frameworks 6 Config
+- KDE Frameworks 6 KCMUtils
 - KDecoration3
 
 ## Build and install

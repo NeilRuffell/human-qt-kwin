@@ -11,5 +11,6 @@
     },
     "org.kde.kdecoration3": {
         "recommendedBorderSize": "Normal"
-    }
+    },
+    "X-KDE-ConfigModule": "kcm_humanqtkwin"
 }

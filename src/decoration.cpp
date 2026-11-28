@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 #include "humanstyle.h"
-#include "auxiliaryglyphs.h"
-#include "auxiliaryglyphs.h"
+#include "settings.h"
 #include "auxiliaryglyphs.h"
 #include "boxshadowrenderer.h"
 #include <KDecoration3/DecorationShadow>
@@ -103,12 +102,16 @@ public:
 
         const QRectF slot = geometry();
         const QPointF center = slot.center();
+        const qreal factor = slot.width() / 24.0;
 
         if (type() == DecorationButtonType::Spacer)
             return;
 
         p->save();
         p->setRenderHint(QPainter::Antialiasing);
+        p->translate(center);
+        p->scale(factor, factor);
+        p->translate(-center);
 
         if (type() == DecorationButtonType::Menu) {
             w->icon().paint(p, QRectF(
@@ -214,7 +217,10 @@ public:
 
         connect(settings().get(),
                 &DecorationSettings::reconfigured,
-                this, &Decoration::refresh);
+                this, [this]() {
+                    m_options = Human::Settings::load();
+                    refresh();
+                });
 
         connect(window(), &DecoratedWindow::scaleChanged,
                 this, &Decoration::refresh);
@@ -458,17 +464,18 @@ private Q_SLOTS:
             && settings()->borderSize() != BorderSize::NoSides;
 
         const qreal left =
-            sides && !horizontal && !edges.testFlag(Qt::LeftEdge) ? snap(5) : 0;
+            sides && !horizontal && !edges.testFlag(Qt::LeftEdge) ? snap(m_options.borderWidth) : 0;
 
         const qreal right =
-            sides && !horizontal && !edges.testFlag(Qt::RightEdge) ? snap(5) : 0;
+            sides && !horizontal && !edges.testFlag(Qt::RightEdge) ? snap(m_options.borderWidth) : 0;
 
         const qreal bottom =
             bordered && !vertical && !window()->isShaded()
-                && !edges.testFlag(Qt::BottomEdge) ? snap(5) : 0;
+                && !edges.testFlag(Qt::BottomEdge) ? snap(m_options.borderWidth) : 0;
 
         const qreal top = snap(qMax(
-            qreal(24),
+            qMax(qreal(m_options.titlebarHeight),
+                 24.0 * m_options.buttonSize / 100.0),
             qreal(QFontMetrics(settings()->font()).height())));
 
         setBorders(QMarginsF(left, top, right, bottom));
@@ -483,11 +490,11 @@ private Q_SLOTS:
 
         const qreal buttonScale = window()->scale();
         const qreal slot = KDecoration3::snapToPixelGrid(
-            24, buttonScale);
+            24.0 * m_options.buttonSize / 100.0, buttonScale);
 
         for (auto *group : {m_left, m_right}) {
             group->setSpacing(
-                KDecoration3::snapToPixelGrid(2, buttonScale));
+                KDecoration3::snapToPixelGrid(m_options.buttonSpacing, buttonScale));
 
             for (auto *button : group->buttons())
                 button->setGeometry(QRectF(
@@ -509,6 +516,7 @@ private Q_SLOTS:
     }
 
 private:
+    Human::Settings m_options = Human::Settings::load();
     DecorationButtonGroup *m_left = nullptr;
     DecorationButtonGroup *m_right = nullptr;
 };
